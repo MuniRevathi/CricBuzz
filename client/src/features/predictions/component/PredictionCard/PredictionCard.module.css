@@ -1,0 +1,148 @@
+.eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.question {
+  margin: 0 0 0.875rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.buckets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.bucket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 4rem;
+  padding: 0.625rem 0.5rem;
+  border: 1.5px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.bucket:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+
+.bucket:disabled {
+  cursor: not-allowed;
+}
+
+.bucket:disabled:not(.chosen) {
+  opacity: 0.5;
+}
+
+.chosen {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+
+.range {
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  background: var(--surface-muted);
+}
+
+.rules {
+  margin: 0.75rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.signin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--surface-muted);
+  font-size: 0.875rem;
+}
+
+.results {
+  margin: 1rem 0 0;
+  padding: 0.875rem 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.resultList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultsTitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+  font-size: 0.8125rem;
+}
+
+.resultWhere {
+  color: var(--text-muted);
+}
+
+.points {
+  min-width: 3.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-muted);
+}
+
+.exact {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.near {
+  color: var(--accent-text);
+  background: var(--accent-surface);
+}

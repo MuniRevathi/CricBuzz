@@ -1,0 +1,78 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.75rem auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem;
+  border-radius: 0.625rem;
+}
+
+.row + .row {
+  margin-top: 0.125rem;
+}
+
+.me {
+  background: var(--accent-surface);
+}
+
+.rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gold, silver and bronze for the podium. */
+.rank1 {
+  color: #6b4e00;
+  background: #fde68a;
+}
+
+.rank2 {
+  color: #374151;
+  background: #e5e7eb;
+}
+
+.rank3 {
+  color: #7c2d12;
+  background: #fed7aa;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you {
+  margin-left: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.points {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}

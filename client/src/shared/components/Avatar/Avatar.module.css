@@ -1,0 +1,49 @@
+.root {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.6875rem;
+}
+
+.md {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.8125rem;
+}
+
+.lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+/* Each tone keeps white text above 4.5:1 contrast. */
+.tone0 {
+  background: #0b6e4f;
+}
+.tone1 {
+  background: #1d4ed8;
+}
+.tone2 {
+  background: #7c3aed;
+}
+.tone3 {
+  background: #b45309;
+}
+.tone4 {
+  background: #be123c;
+}
+.tone5 {
+  background: #0e7490;
+}

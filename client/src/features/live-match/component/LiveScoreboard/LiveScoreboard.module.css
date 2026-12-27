@@ -1,0 +1,257 @@
+.root {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  color: var(--scoreboard-text);
+  background: linear-gradient(135deg, var(--scoreboard-bg) 0%, var(--scoreboard-bg-end) 100%);
+  box-shadow: 0 0.5rem 1.5rem rgb(15 42 34 / 0.18);
+}
+
+/*
+ * A faint pitch stripe, purely decorative. It covers the whole card and fades in from the
+ * left, so there is no hard edge for long names or wide tiles to run into.
+ */
+.root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -55deg,
+    rgb(255 255 255 / 0.04) 0 0.75rem,
+    transparent 0.75rem 1.5rem
+  );
+  mask-image: linear-gradient(to right, transparent 35%, #000 100%);
+  pointer-events: none;
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--scoreboard-muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.isLive .dot {
+  background: var(--live);
+  box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.875rem;
+  margin: 0;
+}
+
+.teamBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.25rem;
+  height: 3.25rem;
+  padding: 0 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.18);
+}
+
+.runs {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.slash {
+  margin: 0 0.125rem;
+  opacity: 0.55;
+}
+
+.overs {
+  align-self: flex-end;
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--scoreboard-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.stat {
+  min-width: 7rem;
+  max-width: 14rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.625rem;
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(0.125rem);
+}
+
+.stat dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--scoreboard-muted);
+}
+
+.stat dd {
+  margin: 0.125rem 0 0;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thisOver {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.thisOverLabel {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--scoreboard-muted);
+}
+
+.thisOverBalls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ballChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.375rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.boundary {
+  background: #2e7cf6;
+}
+
+.wicket {
+  background: #e5484d;
+}
+
+.extra {
+  color: #1a1300;
+  background: #f5c451;
+}
+
+.thisOverRuns {
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--scoreboard-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.waiting {
+  position: relative;
+  margin: 1rem 0 0;
+  font-size: 1rem;
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 0.5rem rgb(61 220 132 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(61 220 132 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isLive .dot {
+    animation: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .root {
+    padding: 1rem;
+  }
+
+  .runs {
+    font-size: 2.5rem;
+  }
+
+  .stats {
+    width: 100%;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 0;
+  }
+}

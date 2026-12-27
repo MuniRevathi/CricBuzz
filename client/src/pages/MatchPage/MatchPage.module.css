@@ -1,0 +1,32 @@
+/* Mobile first: one column. The header stays pinned; the scoreboard scrolls, so it never covers the feed. */
+.layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 0;
+}
+
+/* Wider screens: feed on the left, everything else on the right. */
+@media (min-width: 56rem) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .scoreboard {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,11 @@
+# Never upload secrets, local installs, build output or personal notes.
+.env
+.env.*
+!.env.example
+**/.env
+**/node_modules/
+**/dist/
+**/coverage/
+DEPLOY_STEPS.md
+.DS_Store
+*.log

@@ -2,25 +2,40 @@
 
 A real-time cricket match centre. An always-live simulated match pushes every ball to every connected fan within a second, a fan who loses network catches up without missing a ball, and the feed comes alive with AI commentary, over-by-over predictions, a live leaderboard, moderated fan chat and grounded "Ask the match" answers.
 
-**Live:** _add your Railway URL here_
+**Live:** https://cricbuzz-production-3c45e0d1.up.railway.app
+**Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md) (diagram, data model, trade-offs)
+
+### Test logins
+
+| Role | Email | Password |
+|---|---|---|
+| Fan | `fan@krikbuzz.dev` | `FanDemo#2026` |
+| Admin | `<ADMIN_EMAIL set on Railway>` | `<ADMIN_PASSWORD set on Railway>` |
+
+You can also sign up with any email; new accounts are always fans. Only the admin sees the "Simulate 1 ball" and "Simulate an over" controls, and `POST /api/matches/demo/simulate` returns 403 for a fan.
 
 ---
 
-## Features
+## Feature status
 
-| Brief | What it does |
-|---|---|
-| **M1 Auth and roles** | Email and password sign-up and login, Bearer tokens. Roles `fan` and `admin` are read from the database on every request, so a role in a token or request body grants nothing. |
-| **M2 Live feed** | Every delivery is stored with a per-match, gapless `seq`. The scoreboard shows runs, wickets, overs (legal balls only) and run rate, correct to the ball. |
-| **M3 Realtime** | One WebSocket fans out each ball to every fan of the match. A reconnecting client sends its last `seq` and receives every missed ball, in order, before live ones. |
-| **M4 Predictions** | Fans pick `0-5`, `6-10` or `11+` for the next over. It locks when the over's first ball is bowled, one prediction per fan per over, scored after the over (10 for the right range, 3 for the one next to it), with a live leaderboard. |
-| **M5 Fan chat** | Realtime chat, at most 5 messages per 10 seconds per fan, and AI moderation that blocks abuse with HTTP 422. |
-| **M6 AI** | One line of AI commentary for every ball, built only from that ball's data and never blocking the feed. "Ask the match" answers from stored data and refuses what the data cannot answer. |
-| **M7 Product quality** | Mobile-first layout, loading, empty and error states, keyboard navigation and screen-reader announcements. |
+| Brief | Status | What it does |
+|---|---|---|
+| **M1 Auth and roles** | ✅ Done | Email and password sign-up and login, Bearer tokens. Roles `fan` and `admin` are read from the database on every request, so a role in a token or request body grants nothing. |
+| **M2 Live feed** | ✅ Done | Every delivery is stored with a per-match, gapless `seq`. The scoreboard shows runs, wickets, overs (legal balls only) and run rate, correct to the ball. |
+| **M3 Realtime** | ✅ Done | One WebSocket fans out each ball to every fan of the match. A reconnecting client sends its last `seq` and receives every missed ball, in order, before live ones. Tested with 50 clients: every ball reached all of them within 3 ms of each other. |
+| **M4 Predictions** | ✅ Done | Fans pick `0-5`, `6-10` or `11+` for the next over. It locks when the over's first ball is bowled, one prediction per fan per over, scored after the over (10 for the right range, 3 for the one next to it), with a live leaderboard. |
+| **M5 Fan chat** | ✅ Done | Realtime chat, at most 5 messages per 10 seconds per fan, and AI moderation that blocks abuse with HTTP 422. |
+| **M6 AI** | ✅ Done | One line of AI commentary for every ball, built only from that ball's data and never blocking the feed. "Ask the match" answers from stored data and refuses what the data cannot answer. |
+| **M7 Product quality** | ✅ Done | Mobile-first layout, loading, empty and error states, keyboard navigation and screen-reader announcements. |
+| **G1 Redis multi-instance** | ❌ Not done | Single instance; the scale-out path is in the walkthrough answers below. |
+| **G2 AI innings summary** | ❌ Not done | The `innings_summaries` table exists; generation is not wired up. |
+| **Bonus** (push, offline PWA, voice) | ❌ Not done | |
 
 ---
 
 ## Architecture
+
+Full diagram, data model and trade-offs: **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ```
   React client (Vite, TypeScript, Redux Toolkit)
@@ -73,7 +88,8 @@ npm install --prefix client
 
 # 3. Configure
 cp server/.env.example server/.env
-#    then set JWT_SECRET (openssl rand -hex 32), ADMIN_PASSWORD and, for AI, LLM_API_KEY
+#    then set JWT_SECRET (openssl rand -hex 32), ADMIN_PASSWORD and, for AI, LLM_API_KEY.
+#    server/.env.example lists every variable with a comment; the table below explains them.
 
 # 4. Run (two terminals)
 npm run dev --prefix server    # API, WebSocket and simulator on :4000
@@ -138,7 +154,7 @@ Other WebSocket frames: `commentary` (`seq`, text and `source: "ai" | "template"
 
 ```bash
 npm test --prefix server   # 258 tests against krikbuzz_test
-npm test --prefix client   # 32 tests
+npm test --prefix client   # 34 tests
 ```
 
 The server suite covers the contract, auth and roles (including a forged admin claim in a validly signed token), gapless `seq` under 25 concurrent writers, legal-ball and run-rate rules, prediction locking, settlement and voiding, the chat rate limit across tabs, the AI guards, and simulator resume after a restart. Key behaviours were also mutation-checked: removing the row lock, the admin check or the JWT algorithm pin makes tests fail.
@@ -186,6 +202,32 @@ The current hub already protects itself: it drops a client whose send buffer pas
 
 ## Design notes and limitations
 
-- **Free-tier AI.** Gemini's free tier allows 15 requests a minute on this project. Calling it once per ball (about 24 a minute) would fail, so commentary is generated once per over (about 4 a minute). Each ball shows an accurate line at once, then the AI line fades in, marked **✦ AI**, when the over ends. With no fans connected, no AI calls are made.
+- **Free-tier AI.** Gemini's free tier allows 15 requests a minute on this project. Calling it once per ball (about 24 a minute) would fail, so commentary is generated once per over (about 4 a minute). Each ball shows an accurate line at once, then the AI line fades in when the over ends. With no fans connected, no AI calls are made.
 - **Looping match.** The demo match never ends: a 5-over innings for each side, then a new match. Innings numbers keep rising, so predictions and replay stay unambiguous; the UI shows them as "Match 12 · 2nd innings".
 - **Not implemented:** the good-to-have items (G1 Redis multi-instance, G2 innings summary) and the bonus items (push notifications, offline PWA, voice). A chase does not end early when the target is passed, and no result is announced.
+
+---
+
+## AI usage log
+
+### AI inside the product (Gemini)
+
+| Where | Model | What the model does | What it never does |
+|---|---|---|---|
+| Ball commentary | `gemini-3.5-flash-lite` | Rewrites one finished over's lines from server-written facts, as JSON `{"lines":[{seq,text}]}` | Supply a number or detail it wasn't given; guards reject such lines and the template line stays |
+| Ask the match | same | Picks one intent label from a fixed list when keywords don't match | Write the answer; the server builds it from SQL |
+| Chat moderation | same | Judges messages the local word list didn't catch: allow or block | Decide alone when unavailable; the local verdict stands |
+
+Budget on the free tier (15 requests a minute, 500 a day): one call per over, a self-imposed cap of 10 a minute with 3 kept for moderation and Ask, one retry on a 503, and no AI calls while no fans are connected. With no key set, the app runs entirely on templates and the local word list.
+
+### AI used while building it
+
+I used an AI coding assistant (Kiro) as a pair programmer. I wrote the requirements and decided the design; the assistant drafted code and tests in small steps, and I reviewed, ran and corrected each one.
+
+| Stage | What the assistant did | What I decided or checked |
+|---|---|---|
+| Spec | Drafted requirements, design and the task plan from the brief | Stack (React + TS, Express + `ws`, Postgres), the `client/` + `server/` layout, single-service deploy, scope order: mandatory first |
+| Server | Drafted the schema, repositories, scoring rules, auth, simulator, WebSocket hub and routes, with tests first for the core rules | Gapless `seq` via a row lock, commit-before-broadcast, roles read from the database; mutation checks (removing the lock, the admin check or the JWT pin makes tests fail) |
+| AI features | Drafted the Gemini adapter, commentary guards, Ask intents and moderation | Switched from per-ball to per-over commentary after reading the free-tier limits; added guards after spotting template/AI contradictions; tested the guards on 272 real Gemini lines |
+| Client | Drafted the React features, socket bridge and styles | UX review in the browser on desktop and mobile; fixed duplicate delivery labels (`3.3`), layout white space, and removed an "AI" badge that looked out of place |
+| Verification | Ran lint, tests, the production build and a live audit (50 clients, reconnect replay, predictions, chat 422/429, Ask refusals) | Read the results and fixed what failed before moving on |
